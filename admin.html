@@ -178,23 +178,13 @@ details summary { cursor: pointer; font-weight: 700; }
       $('link').textContent = d.signInUrl;
       $('count').textContent = o.students.toLocaleString();
       $('limit').textContent = 'of ' + o.maxStudents.toLocaleString() + ' on the ' + o.planName + ' plan';
-      var st = $('status');
-      if (o.free) {
-        // The free Starter plan never runs out; the only limit is the number of students.
-        $('planLine').textContent = o.planName + ' plan · free';
-        $('planText').textContent = 'You are on the free ' + o.planName + ' plan, for up to ' + o.maxStudents.toLocaleString() + ' students. It does not run out. To add more students, upgrade to a paid plan: your students and login cards stay the same.';
-        $('renewBtn').textContent = 'Upgrade plan';
-        st.innerHTML = /[?&]welcome=1/.test(location.search)
-          ? '<div class="alert warn"><span><b>Welcome! Your free account is ready.</b> Add your students below, then print their login cards. Students sign in with the school code <b>' + esc(o.code) + '</b>.</span></div>'
-          : o.students >= o.maxStudents ? '<div class="alert warn"><span>You have reached the free plan’s limit of <b>' + o.maxStudents + '</b> students.</span><a class="btn small" href="/?renew=1#pricing">Upgrade</a></div>' : '';
-      } else {
       $('planLine').textContent = o.planName + ' plan · ' + (o.paidUntil > Date.now() ? 'paid until ' + date(o.paidUntil) : 'payment due');
       $('planText').textContent = 'Your ' + o.planName + ' plan is paid until ' + date(o.paidUntil) + '. Monthly card payments renew by themselves; Mobile Money and per-term payments need to be renewed before that date.';
+      var st = $('status');
       if (!o.active) st.innerHTML = '<div class="alert bad"><span><b>Your plan has ended.</b> Students cannot sign in until you renew.</span><a class="btn small" href="/?renew=1#pricing">Renew now</a></div>';
       else if (o.paidUntil < Date.now()) st.innerHTML = '<div class="alert bad"><span><b>Payment is overdue.</b> Students can still sign in until ' + date(o.graceUntil) + '.</span><a class="btn small" href="/?renew=1#pricing">Renew now</a></div>';
       else if (o.paidUntil - Date.now() < 7 * 864e5) st.innerHTML = '<div class="alert warn"><span>Your plan ends on <b>' + date(o.paidUntil) + '</b>. Renew to keep students reading.</span><a class="btn small" href="/?renew=1#pricing">Renew</a></div>';
       else st.innerHTML = '';
-      }
       $('payments').innerHTML = d.payments.length ? d.payments.map(function (p) {
         return '<li><span>' + date(p.paidAt) + ' · ' + esc(p.plan === 'network' ? 'Network' : 'School') + (p.period === 'term' ? ' (term)' : ' (month)') + '</span><b>' + money(p.amount, d.currency) + '</b></li>';
       }).join('') : '<li><span>No payments yet.</span></li>';

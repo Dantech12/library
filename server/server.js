@@ -29,7 +29,7 @@ const CFG = {
   currency: env.BILLING_CURRENCY || 'GHS',
   // Amounts in pesewas (GH₵1 = 100 pesewas), like Paystack expects.
   amounts: { school: int(env.PLAN_SCHOOL_AMOUNT, 30000), network: int(env.PLAN_NETWORK_AMOUNT, 120000) },
-  maxStudents: { starter: int(env.PLAN_STARTER_MAX_STUDENTS, 40), school: int(env.PLAN_SCHOOL_MAX_STUDENTS, 1000), network: int(env.PLAN_NETWORK_MAX_STUDENTS, 5000) },
+  maxStudents: { school: int(env.PLAN_SCHOOL_MAX_STUDENTS, 1000), network: int(env.PLAN_NETWORK_MAX_STUDENTS, 5000) },
   termMonths: int(env.TERM_MONTHS, 4),
   termDiscount: int(env.TERM_DISCOUNT_PERCENT, 10),
   business: {
@@ -46,9 +46,6 @@ const PLANS = {
   school: { name: 'School', limits: 'one school' },
   network: { name: 'Network', limits: 'up to 5 schools' }
 };
-// The free Starter plan: a school signs up without paying, for a small number of students. It is not a
-// Paystack plan (nothing to pay), so it is kept apart from PLANS. It can be upgraded to a paid plan later.
-const FREE_PLAN = { key: 'starter', name: 'Starter' };
 const PERIODS = ['month', 'term'];
 const METHODS = ['momo', 'card'];
 const SESSION_DAYS = { admin: 7, student: 30 };
@@ -140,8 +137,7 @@ function extendOrg(org, period, plan) {
 }
 function orgView(org) {
   const count = Object.values(db.students).filter((s) => s.orgId === org.id).length;
-  const free = org.plan === FREE_PLAN.key;
-  return { name: org.name, code: org.code, plan: org.plan, planName: free ? FREE_PLAN.name : PLANS[org.plan] ? PLANS[org.plan].name : org.plan, free,
+  return { name: org.name, code: org.code, plan: org.plan, planName: PLANS[org.plan] ? PLANS[org.plan].name : org.plan,
     paidUntil: org.paidUntil, graceUntil: org.paidUntil + S.GRACE_DAYS * S.DAY, active: S.isActive(org), students: count, maxStudents: CFG.maxStudents[org.plan] || 0 };
 }
 
@@ -342,7 +338,6 @@ async function api(req, res, url) {
     for (const k of Object.keys(PLANS)) plans[k] = { name: PLANS[k].name, month: price(k, 'month'), term: price(k, 'term'), maxStudents: CFG.maxStudents[k] };
     const b = CFG.business;
     return send(res, 200, { currency: CFG.currency, termMonths: CFG.termMonths, termDiscount: CFG.termDiscount, plans,
-      free: { name: FREE_PLAN.name, maxStudents: CFG.maxStudents.starter },
       payments: paymentsOn(), testMode: testMode(), contact: { name: b.name, email: b.email, phone: b.phone, whatsapp: b.whatsapp } });
   }
 
@@ -401,30 +396,6 @@ async function api(req, res, url) {
       console.error('checkout failed:', e.message);
       return send(res, 502, e.paystack ? { error: 'paystack_rejected', detail: e.paystack } : { error: 'paystack_unavailable' });
     }
-  }
-
-  // ----- free sign-up: a school creates its account on the Starter plan, without paying
-  if (p === '/api/signup' && m === 'POST') {
-    if (limited(ip(req) + ':signup', 5, 60 * 60e3)) return send(res, 429, { error: 'too_many' });
-    const b = await readJson(req);
-    const email = String(b.email || '').trim().toLowerCase();
-    const school = String(b.school || '').trim().slice(0, 120);
-    const name = String(b.name || '').trim().slice(0, 80);
-    const phone = String(b.phone || '').replace(/[^\d+ ]/g, '').trim().slice(0, 20);
-    const password = String(b.password || '');
-    if (school.length < 2) return send(res, 400, { error: 'bad_school' });
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 120) return send(res, 400, { error: 'bad_email' });
-    if (password.length < 8) return send(res, 400, { error: 'weak_password' });
-    if (db.admins[email]) return send(res, 409, { error: 'email_in_use' });
-    const org = { id: S.newId(), code: newSchoolCode(school), name: school, plan: FREE_PLAN.key, status: 'active', paidUntil: 0,
-      createdAt: Date.now(), payerEmail: email, contactName: name, phone, adminEmail: email };
-    db.orgs[org.id] = org;
-    db.admins[email] = { email, name, orgId: org.id, hash: S.hashPassword(password), createdAt: Date.now() };
-    store.save();
-    logOrder({ event: 'signup-free', school, schoolCode: org.code, email, phone, contact: name });
-    console.log(`FREE SIGN-UP: ${school} (${org.code})`);
-    startSession(res, 'admin', email, org.id);
-    return send(res, 200, { ok: true, code: org.code });
   }
 
   // ----- payment status (+ account setup info when the claim token is shown)

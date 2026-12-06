@@ -75,7 +75,7 @@ Prices, contact details and the business name are settings, not code. See `serve
 
 On the website, the library is for signed-in students only. Book covers and the book list stay public, so the portfolio page can show them.
 
-1. **Pay, or start free.** A school pays for a plan on the portfolio page. Or it chooses **Create free account** on the free **Starter** plan: it types the school name, an email and a password, and lands straight in the dashboard. Starter never runs out and allows up to 40 students (`PLAN_STARTER_MAX_STUDENTS`). The school can upgrade to a paid plan from the dashboard at any time; its students stay the same.
+1. **Pay.** A school pays for a plan on the portfolio page.
 2. **Create the admin account.** On the "Payment received" page, the school sets a password. The account uses the email they paid with. This only works in the browser they paid with, because a secret claim token proves they're the payer, like SafeTab.
 3. **Add students.** In the **dashboard** (`/admin.html`), the admin pastes class lists, one student per line, like `Ama Mensah, Basic 6`. Every student gets:
    - a username, like `ama.mensah`
