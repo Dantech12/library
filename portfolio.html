@@ -210,6 +210,8 @@ svg.i { width: 1.15em; height: 1.15em; flex: none; stroke: currentColor; fill: n
 .co-legal { font-size: .8rem; color: var(--muted); text-align: center; margin-top: 10px; }
 .test-banner { background: #fff4d6; color: #5a4100; text-align: center; font-size: .88rem; font-weight: 600; padding: 6px 12px; }
 @media (max-width: 460px) { .co-two { grid-template-columns: 1fr; } }
+.su-intro { color: var(--muted); font-size: .92rem; margin: 0 0 6px; }
+.co-error a { color: inherit; font-weight: 700; }
 
 /* ---------- Bright, professional finish ---------- */
 .mock-window { border-radius: 18px; box-shadow: var(--shadow); }
@@ -427,14 +429,16 @@ svg.i { width: 1.15em; height: 1.15em; flex: none; stroke: currentColor; fill: n
           <h3>Starter</h3>
           <p class="plan-for">For trying it out or a single class</p>
           <p class="price"><span data-price="starter">GH₵0</span><small data-per>/month</small></p>
-          <p class="price-note">Free forever</p>
+          <p class="price-note">Free forever, no payment needed</p>
           <ul>
+            <li><svg class="i"><use href="#i-check"/></svg> Online library for one class: up to <b data-max-free>40</b> student logins</li>
+            <li><svg class="i"><use href="#i-check"/></svg> School dashboard and printable login cards</li>
             <li><svg class="i"><use href="#i-check"/></svg> The full offline library (<b data-stat="books">150</b>+ books)</li>
             <li><svg class="i"><use href="#i-check"/></svg> Copy to any device or USB stick</li>
             <li><svg class="i"><use href="#i-check"/></svg> Reader, search, My Shelf &amp; encyclopedia</li>
             <li><svg class="i"><use href="#i-check"/></svg> Self-setup guide</li>
           </ul>
-          <a class="btn btn-ghost btn-block" href="#contact">Ask for the free copy</a>
+          <a class="btn btn-ghost btn-block" href="#contact" data-signup>Create free account</a>
         </article>
 
         <article class="plan featured">
@@ -541,6 +545,29 @@ svg.i { width: 1.15em; height: 1.15em; flex: none; stroke: currentColor; fill: n
   </form>
 </dialog>
 
+<dialog id="signup" class="checkout" aria-labelledby="su-title">
+  <form method="dialog" class="co-close-form"><button class="co-close" aria-label="Close" value="cancel">×</button></form>
+  <form id="su-form" class="co-body" novalidate>
+    <span class="co-ico"><svg class="i"><use href="#i-check"/></svg></span>
+    <h2 id="su-title">Starter plan</h2>
+    <p class="co-price"><span id="su-price">GH₵0</span><small>/month</small></p>
+    <p class="su-intro">Free, no payment needed. Up to <b data-max-free>40</b> students. You can upgrade any time.</p>
+    <label for="su-school">School or organization name</label>
+    <input id="su-school" required maxlength="120" autocomplete="organization" placeholder="e.g. Brightfield Academy">
+    <div class="co-two">
+      <div><label for="su-name">Your name</label><input id="su-name" maxlength="80" autocomplete="name"></div>
+      <div><label for="su-phone">Phone / WhatsApp</label><input id="su-phone" type="tel" maxlength="20" autocomplete="tel" placeholder="024 000 0000"></div>
+    </div>
+    <label for="su-email">Your email (you sign in with it)</label>
+    <input id="su-email" type="email" required maxlength="120" autocomplete="email" placeholder="you@school.edu.gh">
+    <label for="su-password">Choose a password (at least 8 characters)</label>
+    <input id="su-password" type="password" required minlength="8" autocomplete="new-password">
+    <p id="su-error" class="co-error" role="alert" hidden></p>
+    <button type="submit" class="btn btn-block" id="su-go">Create free account</button>
+    <p class="co-legal">By continuing you agree to our <a href="terms.html" target="_blank" rel="noopener">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>. Already have an account? <a href="login.html?as=admin">Sign in</a></p>
+  </form>
+</dialog>
+
 <footer class="footer">
   <div class="wrap footer-inner">
     <a class="logo" href="#top">
@@ -632,6 +659,7 @@ svg.i { width: 1.15em; height: 1.15em; flex: none; stroke: currentColor; fill: n
     $$('[data-currency]').forEach(function (el) { el.textContent = CFG.currency; });
     $$('[data-price-from]').forEach(function (el) { el.textContent = money(CFG.plans.school.month); });
     $$('[data-max]').forEach(function (el) { var p = CFG.plans[el.getAttribute('data-max')]; if (p && p.maxStudents) el.textContent = p.maxStudents.toLocaleString('en-GH'); });
+    $$('[data-max-free]').forEach(function (el) { if (CFG.free && CFG.free.maxStudents) el.textContent = CFG.free.maxStudents.toLocaleString('en-GH'); });
     $$('.save').forEach(function (el) { el.textContent = 'Save ' + CFG.termDiscount + '%'; el.hidden = !CFG.termDiscount; });
     setPeriod(period);
 
@@ -685,10 +713,13 @@ svg.i { width: 1.15em; height: 1.15em; flex: none; stroke: currentColor; fill: n
       school.parentNode.querySelector('label[for=co-school]').hidden = true;
       school.hidden = true;
       document.getElementById('co-email').value = s.email;
-      $$('[data-checkout]').forEach(function (a) { a.textContent = 'Renew with ' + CFG.plans[a.getAttribute('data-checkout')].name; });
+      $$('[data-checkout]').forEach(function (a) { a.textContent = (s.org.free ? 'Upgrade to ' : 'Renew with ') + CFG.plans[a.getAttribute('data-checkout')].name; });
+      $$('[data-signup]').forEach(function (a) { a.textContent = s.org.free ? 'Your current plan' : 'Open dashboard'; a.setAttribute('data-signup', 'off'); a.href = 'admin.html'; });
       if (/[?&]renew=1/.test(location.search)) {
         var head = document.querySelector('#pricing .section-head p');
-        if (head) head.textContent = 'Renewing for ' + s.org.name + '. Your current plan: ' + s.org.planName + ', paid until ' + new Date(s.org.paidUntil).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + '. A new payment adds time from that date.';
+        if (head) head.textContent = s.org.free
+          ? 'Upgrading ' + s.org.name + ' from the free Starter plan. Your students and login cards stay the same.'
+          : 'Renewing for ' + s.org.name + '. Your current plan: ' + s.org.planName + ', paid until ' + new Date(s.org.paidUntil).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + '. A new payment adds time from that date.';
       }
     }).catch(function () {});
   }
@@ -788,6 +819,52 @@ svg.i { width: 1.15em; height: 1.15em; flex: none; stroke: currentColor; fill: n
       .then(function () { coPay.disabled = false; coPay.textContent = 'Continue to payment'; });
   });
   coForm.addEventListener('change', function (e) { if (e.target.name === 'co-method') showErr(''); });
+
+  // Free sign-up: creates the school and its admin account, signs in and opens the dashboard.
+  var suDialog = document.getElementById('signup'), suForm = document.getElementById('su-form');
+  var suGo = document.getElementById('su-go'), suErr = document.getElementById('su-error');
+  var SU_ERRORS = {
+    bad_school: 'Please enter your school or organization name.',
+    bad_email: 'Please enter a valid email address.',
+    weak_password: 'Please choose a password of at least 8 characters.',
+    email_in_use: 'That email already has an account. <a href="login.html?as=admin">Sign in instead</a>.',
+    too_many: 'Too many sign-ups from this connection. Please wait an hour and try again.'
+  };
+  function suShow(html) { suErr.innerHTML = html; suErr.hidden = !html; }
+  $$('[data-signup]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      if (a.getAttribute('data-signup') === 'off') return; // already signed in: the link opens the dashboard
+      if (!suDialog.showModal || location.protocol === 'file:') return; // follow the contact link instead
+      e.preventDefault();
+      suShow('');
+      suDialog.showModal();
+      document.getElementById('su-school').focus();
+    });
+  });
+  suForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    suShow('');
+    var body = {
+      school: document.getElementById('su-school').value.trim(),
+      name: document.getElementById('su-name').value.trim(),
+      phone: document.getElementById('su-phone').value.trim(),
+      email: document.getElementById('su-email').value.trim(),
+      password: document.getElementById('su-password').value
+    };
+    if (body.school.length < 2) return suShow(SU_ERRORS.bad_school);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(body.email)) return suShow(SU_ERRORS.bad_email);
+    if (body.password.length < 8) return suShow(SU_ERRORS.weak_password);
+    suGo.disabled = true;
+    suGo.textContent = 'Creating your account…';
+    fetch('/api/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (res) { return res.json().catch(function () { return {}; }).then(function (r) { return { ok: res.ok, r: r }; }); })
+      .then(function (x) {
+        if (x.ok) { location.href = 'admin.html?welcome=1'; return; }
+        suShow(SU_ERRORS[x.r.error] || 'Something went wrong. Please try again.');
+      })
+      .catch(function () { suShow('We couldn’t connect. Check your internet connection and try again.'); })
+      .then(function () { suGo.disabled = false; suGo.textContent = 'Create free account'; });
+  });
 
   // Mobile menu
   var menu = document.querySelector('.menu-btn'), links = document.getElementById('nav-links');

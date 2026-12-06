@@ -207,7 +207,9 @@ function slug(s, max) {
 }
 
 function isActive(org, now) {
-  return !!org && org.status !== 'suspended' && (org.paidUntil || 0) + GRACE_DAYS * DAY > (now || Date.now());
+  if (!org || org.status === 'suspended') return false;
+  if (org.plan === 'starter') return true; // the free plan never runs out
+  return (org.paidUntil || 0) + GRACE_DAYS * DAY > (now || Date.now());
 }
 
 function addPeriod(fromMs, months) {
