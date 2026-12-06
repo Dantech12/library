@@ -24,3 +24,48 @@ html[data-page="sepia"] { --page-bg: #f4ecd8; --page-ink: #3b2f20; --page-link: 
 html[data-page="dark"]  { --page-bg: #17191b; --page-ink: #dcdcd6; --page-link: #fdba74; --page-line: #333; }
 html[data-page="dark"] body * { color: inherit !important; background-color: transparent !important; border-color: #3a3a3a !important; }
 html[data-page="dark"] img { filter: brightness(.9); }
+
+/* ---- Book mode: the text laid out in pages, turned like a printed book (see book.js) ---- */
+html[data-mode="book"] { height: 100%; overflow: hidden !important; }
+html[data-mode="book"] body {
+  box-sizing: border-box;
+  max-width: none !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  margin: 0 !important;
+  padding: var(--bk-pady, 40px) var(--bk-padx, 24px) !important;
+  column-count: var(--bk-cols, 1);
+  column-width: var(--bk-colw, auto);
+  column-gap: var(--bk-gap, 48px);
+  column-fill: auto;
+  overflow: visible !important;
+  will-change: transform;
+}
+html[data-mode="book"] body img {
+  max-height: calc(100vh - 2 * var(--bk-pady, 40px) - 1.5em) !important;
+  width: auto !important;
+  object-fit: contain;
+  break-inside: avoid;
+}
+html[data-mode="book"] body figure, html[data-mode="book"] body .figcenter, html[data-mode="book"] body .fig { break-inside: avoid; }
+html[data-mode="book"] body h1, html[data-mode="book"] body h2, html[data-mode="book"] body h3 { break-after: avoid; }
+html[data-mode="book"] body table, html[data-mode="book"] body pre { max-width: 100% !important; overflow: hidden; }
+
+/* The fold between two facing pages, and the edge of a single page. */
+html[data-mode="book"]::after {
+  content: ""; position: fixed; top: 0; bottom: 0; left: 0; width: 22px; pointer-events: none; z-index: 5;
+  background: linear-gradient(90deg, rgba(0,0,0,.10), rgba(0,0,0,0));
+}
+html[data-mode="book"].bk-spread::after {
+  left: 50%; width: 150px; margin-left: -75px;
+  background: linear-gradient(90deg, rgba(0,0,0,0), rgba(0,0,0,.05) 38%, rgba(0,0,0,.17) 50%, rgba(0,0,0,.05) 62%, rgba(0,0,0,0));
+}
+
+/* The sheet that turns over the spine. */
+.bk-sheet { position: fixed; top: 0; bottom: 0; width: 50%; z-index: 10; pointer-events: none; transform-style: preserve-3d; }
+.bk-sheet.bk-next { left: 50%; transform-origin: left center; }
+.bk-sheet.bk-prev { left: 0; transform-origin: right center; }
+.bk-sheet i { position: absolute; inset: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; background-color: var(--page-bg, #fffdf8); }
+.bk-sheet i.bk-b { transform: rotateY(180deg); }
+.bk-next i { background-image: linear-gradient(90deg, rgba(0,0,0,.16), rgba(0,0,0,0) 28%, rgba(0,0,0,0) 88%, rgba(0,0,0,.06)); }
+.bk-prev i { background-image: linear-gradient(270deg, rgba(0,0,0,.16), rgba(0,0,0,0) 28%, rgba(0,0,0,0) 88%, rgba(0,0,0,.06)); }

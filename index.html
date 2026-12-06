@@ -54,12 +54,18 @@
     <div class="reader-tools">
       <button class="tool" id="rSmaller" title="Smaller text" aria-label="Smaller text">A−</button>
       <button class="tool" id="rBigger" title="Bigger text" aria-label="Bigger text">A+</button>
+      <button class="tool" id="rMode" title="Read as one long page" aria-label="Read as one long page">⇅</button>
       <button class="tool" id="rTheme" title="Page colour" aria-label="Change page colour">◐</button>
       <button class="tool" id="rFav" title="Add to My Shelf" aria-label="Add to My Shelf">♡</button>
     </div>
   </div>
   <div class="reader-progress"><div id="rProgress"></div></div>
-  <iframe id="rFrame" title="Book"></iframe>
+  <div class="reader-stage" id="rStage">
+    <iframe id="rFrame" title="Book"></iframe>
+    <button class="turn turn-prev" id="rPrev" type="button" aria-label="Previous page" title="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <button class="turn turn-next" id="rNext" type="button" aria-label="Next page" title="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+    <div class="page-count" id="rPages" aria-live="polite"></div>
+  </div>
   <article class="wiki-article" id="wikiArticle" hidden></article>
 </div>
 

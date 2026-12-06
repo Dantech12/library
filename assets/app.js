@@ -53,6 +53,8 @@
   store.favs = store.favs || [];
   store.fontSize = store.fontSize || 19;
   store.page = store.page || 'light';
+  store.view = store.view === 'scroll' ? 'scroll' : 'book'; // turn pages like a book, or scroll
+  var reduceMotion = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   var $ = function (s, el) { return (el || document).querySelector(s); };
   var view = $('#view');
@@ -96,19 +98,22 @@
     novels: ['#1f2937', '#111827'], stories: ['#292524', '#1c1917'], comics: ['#27272a', '#18181b'],
     poetry: ['#1e293b', '#0f172a'], textbooks: ['#262626', '#171717'], reference: ['#1f2937', '#0f172a']
   };
-  function coverHTML(b) {
+  // Each cover is shown as a 3D book: the cover, its page edges and back cover (see style.css).
+  function coverHTML(b) { return '<div class="book3d"><div class="bk">' + coverFace(b) + '</div></div>'; }
+  function coverFace(b) {
     var p = store.progress[b.id];
     var prog = p && p.frac > 0.01 ? '<div class="prog"><i style="width:' + Math.round(p.frac * 100) + '%"></i></div>' : '';
     var badge = b.pictures ? '<span class="badge">Illustrated</span>' : '';
+    var hinge = '<i class="hinge" aria-hidden="true"></i>';
     if (b.cover) {
-      return '<div class="cover"><img loading="lazy" src="books/' + b.id + '/cover.jpg" alt="">' + badge + prog + '</div>';
+      return '<div class="cover"><img loading="lazy" src="books/' + b.id + '/cover.jpg" alt="">' + hinge + badge + prog + '</div>';
     }
     // Designed cover for books without a real one: the section's colours, varied a little per book.
     var g = COVER_COLOURS[b.cat] || [PALETTE[b.id % PALETTE.length], '#1e1b4b'];
     var angle = 140 + (b.id % 5) * 12;
     var title = b.title.length > 60 ? b.title.slice(0, 57) + '…' : b.title;
     return '<div class="cover gen" style="background:linear-gradient(' + angle + 'deg,' + g[0] + ',' + g[1] + ')">' +
-      '<span class="gen-cat">' + esc(catLabel(b.cat)) + '</span><b>' + esc(title) + '</b><small>' + esc(b.author) + '</small>' + badge + prog + '</div>';
+      '<span class="gen-cat">' + esc(catLabel(b.cat)) + '</span><b>' + esc(title) + '</b><small>' + esc(b.author) + '</small>' + hinge + badge + prog + '</div>';
   }
   function cardHTML(b) {
     var fav = store.favs.indexOf(b.id) >= 0;
@@ -334,7 +339,7 @@
   function openArticle(title) {
     openReaderShell(title, (wikiLang === 'simple' ? 'Simple English ' : '') + 'Wikipedia', null);
     var art = $('#wikiArticle');
-    art.hidden = false; $('#rFrame').hidden = true;
+    art.hidden = false; $('#rStage').hidden = true;
     art.innerHTML = '<div><p>Loading…</p></div>';
     art.scrollTop = 0;
     wikiApi('action=parse&prop=text&redirects=1&disableeditsection=1&page=' + encodeURIComponent(title)).then(function (d) {
@@ -371,20 +376,72 @@
     $('#rProgress').style.width = book && store.progress[book.id] ? (store.progress[book.id].frac * 100) + '%' : '0';
     $('#rFav').hidden = !book;
     $('#rTheme').hidden = !book;
+    $('#rMode').hidden = !book;
+    $('#rPages').textContent = '';
+    setStack(book && store.progress[book.id] ? store.progress[book.id].frac : 0);
     updateFavBtn();
+    updateModeBtn();
     reader.hidden = false;
     document.body.classList.add('noscroll');
     $('#rClose').focus();
   }
 
-  function openBook(id) {
+  function openBook(id, fromCover) {
     var b = byId[id];
     if (!b) return;
     openReaderShell(b.title, b.author, b);
     $('#wikiArticle').hidden = true;
-    frame.hidden = false;
+    $('#rStage').hidden = false;
     frame.src = 'books/' + b.id + '/index.html';
     if (location.hash !== '#read/' + id) { history.pushState(null, '', '#read/' + id); pushed = true; }
+    if (fromCover) flyOpen(fromCover);
+  }
+
+  // The book the student tapped flies to the middle of the screen and its cover swings open,
+  // while the pages load behind it.
+  function flyOpen(book3d) {
+    var cover = book3d.querySelector('.cover');
+    if (reduceMotion || !cover || !cover.animate) return;
+    var r = book3d.getBoundingClientRect();
+    if (!r.width) return;
+    var fly = document.createElement('div');
+    fly.className = 'fly';
+    fly.setAttribute('aria-hidden', 'true');
+    fly.innerHTML = '<div class="fly-pages"></div>' + cover.outerHTML;
+    fly.style.left = r.left + 'px'; fly.style.top = r.top + 'px';
+    fly.style.width = r.width + 'px'; fly.style.height = r.height + 'px';
+    document.body.appendChild(fly);
+    var H = Math.min(window.innerHeight * 0.6, 460), W = H * r.width / r.height;
+    var scale = W / r.width;
+    // Centred so that once the cover is open, the spine sits in the middle of the screen.
+    var dx = window.innerWidth / 2 - r.left, dy = (window.innerHeight - H) / 2 - r.top;
+    var ease = 'cubic-bezier(.2,.7,.2,1)';
+    fly.animate([
+      { transform: 'translate(0,0) scale(1)' },
+      { transform: 'translate(' + (dx - W / 2) + 'px,' + dy + 'px) scale(' + scale + ')', offset: 0.45 },
+      { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + scale + ')' }
+    ], { duration: 950, easing: ease, fill: 'forwards' });
+    fly.querySelector('.cover').animate([
+      { transform: 'perspective(1400px) rotateY(0deg)' },
+      { transform: 'perspective(1400px) rotateY(-165deg)' }
+    ], { duration: 560, delay: 380, easing: 'cubic-bezier(.4,.1,.3,1)', fill: 'both' });
+    var fade = fly.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, delay: 900, fill: 'both' });
+    fade.onfinish = function () { fly.remove(); };
+    setTimeout(function () { if (fly.parentNode) fly.remove(); }, 1600);
+  }
+
+  // The page edges on each side of the open book: thicker on the left as the student reads on.
+  function setStack(f) { $('#rStage').style.setProperty('--f', String(Math.max(0, Math.min(1, f || 0)))); }
+  function bookMode() { return !!current && store.view === 'book'; }
+  function updateModeBtn() {
+    reader.classList.toggle('bookmode', bookMode());
+    var b = $('#rMode');
+    b.textContent = store.view === 'book' ? '⇅' : '📖';
+    b.title = b.ariaLabel = store.view === 'book' ? 'Read as one long page' : 'Turn pages like a book';
+    b.setAttribute('aria-label', b.title);
+  }
+  function turnPage(dir) {
+    if (bookMode() && frame.contentWindow) frame.contentWindow.postMessage({ elib: 'turn', dir: dir }, '*');
   }
 
   function closeReader(fromHistory) {
@@ -404,7 +461,7 @@
 
   function sendSettings(restore) {
     if (!current || !frame.contentWindow) return;
-    var msg = { elib: 'settings', fontSize: store.fontSize, page: store.page };
+    var msg = { elib: 'settings', fontSize: store.fontSize, page: store.page, mode: store.view };
     if (restore) msg.restore = store.progress[current.id] ? store.progress[current.id].frac : 0;
     frame.contentWindow.postMessage(msg, '*');
   }
@@ -419,6 +476,22 @@
       $('#rProgress').style.width = (d.frac * 100) + '%';
       save();
     }
+    if (d.elib === 'pages') {
+      $('#rPages').textContent = d.pages > 1 ? (d.spread ? 'Pages ' + (d.page * 2 - 1) + '–' + (d.page * 2) + ' of ' + d.pages * 2 : 'Page ' + d.page + ' of ' + d.pages) : '';
+      if (typeof d.frac === 'number') { setStack(d.frac); $('#rProgress').style.width = (d.frac * 100) + '%'; }
+    }
+  });
+
+  $('#rPrev').addEventListener('click', function () { turnPage(-1); });
+  $('#rNext').addEventListener('click', function () { turnPage(1); });
+  $('#rMode').addEventListener('click', function () {
+    store.view = store.view === 'book' ? 'scroll' : 'book'; save(); updateModeBtn(); sendSettings();
+  });
+  // Arrow keys turn pages even when the focus is on the library's buttons rather than in the book.
+  document.addEventListener('keydown', function (e) {
+    if (reader.hidden || !bookMode() || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); turnPage(1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); turnPage(-1); }
   });
 
   $('#rClose').addEventListener('click', function () { closeReader(false); });
@@ -455,7 +528,7 @@
       return;
     }
     var o = e.target.closest('[data-open]');
-    if (o) openBook(+o.getAttribute('data-open'));
+    if (o) openBook(+o.getAttribute('data-open'), o.querySelector('.book3d'));
   });
 
   // ---- Router ------------------------------------------------------------------

@@ -18,7 +18,8 @@ You can do any of these:
 ## What students can do
 
 - Browse by section, or search by title, author or topic.
-- Read inside the app. They can change the text size and the page colour (light, sepia or dark).
+- Read inside the app, like a real book. Books stand on the shelves in 3D, and the cover swings open when a student picks one. Inside, the text is laid out in pages: two facing pages on laptops and tablets held sideways, one page on phones. Students turn pages by clicking or tapping the page edges, swiping, using the arrow keys or the mouse wheel, and the page turns over the spine. The ⇅ button switches to one long scrolling page instead.
+- Change the text size and the page colour (light, sepia or dark).
 - Pick up where they stopped. The app remembers each student's place in every book.
 - Save favourite books to **My Shelf** with ♡.
 - Use **Encyclopedia** to look up any topic on Wikipedia, in Simple English or full English. This part needs internet.
