@@ -9,6 +9,7 @@
   Books already downloaded are skipped, so it is safe to run again.
 */
 const fs = require('fs'), path = require('path');
+const { cleanBookHtml } = require('../server/book-clean');
 const LIB = path.join(__dirname, '..');
 const CATALOG = path.join(__dirname, 'pg_catalog.csv');
 // Main site first; if it is busy, the official Gutenberg mirror is used instead.
@@ -85,10 +86,7 @@ async function downloadBook(p, m) {
   else {
     const raw = await get(`${BASE}${p.id}/pg${p.id}-images.html`) || await get(`${BASE}${p.id}/pg${p.id}.html`);
     if (!raw) { console.error('  NOT FOUND on Gutenberg:', p.id); return false; }
-    html = raw.toString('utf8')
-      .replace(/<header[^>]*id="pg-header"[\s\S]*?<\/header>/, '')
-      .replace(/<footer[^>]*id="pg-footer"[\s\S]*?<\/footer>/, '')
-      .replace(/<link[^>]*rel="icon"[^>]*>/g, '')
+    html = cleanBookHtml(raw.toString('utf8'))
       .replace('</head>', '<link rel="stylesheet" href="../../assets/book.css"><script src="../../assets/book.js"></script></head>');
   }
   // Pictures (also fills in any that failed last time)

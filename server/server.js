@@ -15,6 +15,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const S = require('./store');
+const { cleanBookHtml } = require('./book-clean');
 
 loadDotEnv(path.join(__dirname, '.env'));
 
@@ -627,6 +628,15 @@ function serveStatic(req, res, url) {
     if (since && Math.floor(st.mtimeMs / 1000) <= Math.floor(since / 1000)) {
       res.writeHead(304, { 'Cache-Control': cache, 'Last-Modified': lastMod });
       return res.end();
+    }
+    if (isBook && ext === '.html') {
+      // Book pages are sent without the source website's name, notices and links.
+      return fs.readFile(file, 'utf8', (e, html) => {
+        if (e) return send(res, 500, 'Error', 'text/plain');
+        const body = cleanBookHtml(html);
+        res.writeHead(200, { 'Content-Type': type, 'Content-Length': Buffer.byteLength(body), 'Cache-Control': cache, 'Last-Modified': lastMod });
+        res.end(body);
+      });
     }
     res.writeHead(200, { 'Content-Type': type, 'Content-Length': st.size, 'Cache-Control': cache, 'Last-Modified': lastMod });
     fs.createReadStream(file).pipe(res);

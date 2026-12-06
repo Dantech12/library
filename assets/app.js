@@ -15,12 +15,11 @@
   ];
 
   var ONLINE = [
-    { name: 'OpenStax', url: 'https://openstax.org/subjects', tag: 'Modern textbooks', text: 'Free, up-to-date textbooks for Maths, Science, Biology, Physics, Chemistry, Economics and more.' },
+    { name: 'OpenStax', url: 'https://openstax.org/subjects', tag: 'Modern textbooks', text: 'Up-to-date textbooks for Maths, Science, Biology, Physics, Chemistry, Economics and more.' },
     { name: 'African Storybook', url: 'https://www.africanstorybook.org/', tag: 'Picture stories', text: 'Thousands of illustrated stories for children, in English and many African languages.' },
-    { name: 'StoryWeaver', url: 'https://storyweaver.org.in/', tag: 'Picture stories', text: 'Free illustrated storybooks for early readers in hundreds of languages.' },
-    { name: 'Project Gutenberg', url: 'https://www.gutenberg.org/', tag: '70,000+ books', text: 'Where this library’s books come from. Thousands more free classic books to read online.' },
-    { name: 'Open Library', url: 'https://openlibrary.org/', tag: 'Borrow books', text: 'Borrow millions of books online with a free account.' },
-    { name: 'Wikijunior', url: 'https://en.wikibooks.org/wiki/Wikijunior', tag: 'Kids non-fiction', text: 'Free non-fiction books written for children aged 8 to 11.' },
+    { name: 'StoryWeaver', url: 'https://storyweaver.org.in/', tag: 'Picture stories', text: 'Illustrated storybooks for early readers in hundreds of languages.' },
+    { name: 'Open Library', url: 'https://openlibrary.org/', tag: 'Borrow books', text: 'Borrow millions of books online with an account.' },
+    { name: 'Wikijunior', url: 'https://en.wikibooks.org/wiki/Wikijunior', tag: 'Kids non-fiction', text: 'Non-fiction books written for children aged 8 to 11.' },
     { name: 'Simple English Wikipedia', url: 'https://simple.wikipedia.org/', tag: 'Encyclopedia', text: 'The encyclopedia written in easy English, good for younger learners.' },
     { name: 'Internet Archive Books', url: 'https://archive.org/details/texts', tag: 'Books & comics', text: 'A huge digital archive of books, magazines and old comics.' }
   ];
@@ -176,7 +175,7 @@
 
     var pictures = BOOKS.filter(function (b) { return b.pictures; }).length;
     var html = '<section class="hero"><div><h1>Welcome to ' + esc(displayName) + '</h1>' +
-      '<p>Pick a book and start reading. Everything here is free and works without internet. Use the search box to find a title, an author or a topic.</p></div>' +
+      '<p>Pick a book and start reading. Everything here works without internet. Use the search box to find a title, an author or a topic.</p></div>' +
       '<div class="stats"><div class="stat"><b>' + BOOKS.length + '</b><span>books</span></div>' +
       '<div class="stat"><b>' + CATEGORIES.length + '</b><span>sections</span></div>' +
       '<div class="stat"><b>' + pictures + '</b><span>illustrated</span></div></div></section>';
@@ -221,7 +220,7 @@
     }
     html += '<select id="sortSel" aria-label="Sort books"><option value="default">Recommended order</option><option value="title">Title A–Z</option><option value="author">Author A–Z</option></select></div>';
     html += '<div class="grid">' + cards(list) + '</div>';
-    if (key === 'textbooks') html += '<p style="color:var(--muted);margin-top:24px">Looking for modern textbooks? <a href="#online">OpenStax and other free sites are in More Online →</a></p>';
+    if (key === 'textbooks') html += '<p style="color:var(--muted);margin-top:24px">Looking for modern textbooks? <a href="#online">OpenStax and other sites are in More Online →</a></p>';
     view.innerHTML = html;
 
     $('#sortSel').value = st.sort;
@@ -254,7 +253,7 @@
   }
 
   function renderOnline() {
-    view.innerHTML = head('🌐', 'online', 'More free books online', 'These free websites have many more books. They need an internet connection and open in a new tab.') +
+    view.innerHTML = head('🌐', 'online', 'More books online', 'These websites have many more books. They need an internet connection and open in a new tab.') +
       '<div class="links">' + ONLINE.map(function (o) {
         return '<a class="link-card" href="' + o.url + '" target="_blank" rel="noopener"><b>' + esc(o.name) + '</b><span>' + esc(o.text) + '</span><br><em>' + esc(o.tag) + '</em></a>';
       }).join('') + '</div>';
@@ -349,7 +348,7 @@
       wrap.appendChild(sanitizeWiki(d.parse.text));
       var credit = document.createElement('p');
       credit.className = 'wiki-credit';
-      credit.innerHTML = 'From Wikipedia, the free encyclopedia. Text available under the Creative Commons Attribution-ShareAlike License. ' +
+      credit.innerHTML = 'From Wikipedia. Text available under the Creative Commons Attribution-ShareAlike License. ' +
         '<a target="_blank" rel="noopener" href="https://' + wikiLang + '.wikipedia.org/wiki/' + encodeURIComponent(d.parse.title.replace(/ /g, '_')) + '">View original</a>';
       wrap.appendChild(credit);
       art.innerHTML = ''; art.appendChild(wrap);
