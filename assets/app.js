@@ -218,7 +218,7 @@
         return '<button class="chip" data-subject="' + esc(s) + '" aria-pressed="' + (st.subject === s) + '">' + esc(s) + '</button>';
       }).join('');
     }
-    html += '<select id="sortSel" aria-label="Sort books"><option value="default">Recommended order</option><option value="title">Title A–Z</option><option value="author">Author A–Z</option></select></div>';
+    html += '<select id="sortSel" aria-label="Sort books"><option value="default">Recommended order</option><option value="title">Title (A to Z)</option><option value="author">Author (A to Z)</option></select></div>';
     html += '<div class="grid">' + cards(list) + '</div>';
     if (key === 'textbooks') html += '<p style="color:var(--muted);margin-top:24px">Looking for modern textbooks? <a href="#online">OpenStax and other sites are in More Online →</a></p>';
     view.innerHTML = html;
@@ -304,7 +304,7 @@
         b.addEventListener('click', function () { openArticle(b.getAttribute('data-article')); });
       });
     }).catch(function () {
-      out.innerHTML = '<li class="empty">The encyclopedia needs an internet connection. Please check the connection and try again — or open one of the encyclopedia books below, which work offline.</li>';
+      out.innerHTML = '<li class="empty">The encyclopedia needs an internet connection. Please check the connection and try again. You can also open one of the encyclopedia books below, which work offline.</li>';
     });
   }
 
@@ -476,7 +476,7 @@
       save();
     }
     if (d.elib === 'pages') {
-      $('#rPages').textContent = d.pages > 1 ? (d.spread ? 'Pages ' + (d.page * 2 - 1) + '–' + (d.page * 2) + ' of ' + d.pages * 2 : 'Page ' + d.page + ' of ' + d.pages) : '';
+      $('#rPages').textContent = d.pages > 1 ? (d.spread ? 'Pages ' + (d.page * 2 - 1) + ' and ' + (d.page * 2) + ' of ' + d.pages * 2 : 'Page ' + d.page + ' of ' + d.pages) : '';
       if (typeof d.frac === 'number') { setStack(d.frac); $('#rProgress').style.width = (d.frac * 100) + '%'; }
     }
   });

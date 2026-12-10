@@ -5,7 +5,7 @@
 <meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>School dashboard — {{BUSINESS_NAME}}</title>
+<title>School dashboard | {{BUSINESS_NAME}}</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f2937'/%3E%3Cpath d='M10 38Q32 8 54 38' fill='none' stroke='white' stroke-width='4.5' stroke-linecap='round'/%3E%3Cpath d='M21 27v11M32 23v15M43 27v11' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M10 45c7-4.5 15-4.5 22 0c7-4.5 15-4.5 22 0' fill='none' stroke='%23f97316' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/site.css">
 <style>
@@ -83,9 +83,9 @@ details summary { cursor: pointer; font-weight: 700; }
   <div id="status"></div>
 
   <div class="grid">
-    <div class="tile"><span>School code</span><b class="codebox" id="code">—</b><small>Students type this when they sign in.</small></div>
-    <div class="tile"><span>Students</span><b id="count">—</b><small id="limit"></small></div>
-    <div class="tile"><span>Student sign-in link</span><b style="font-size:.95rem;word-break:break-all" class="mono" id="link">—</b><small><button class="link-btn" id="copyLink">Copy link</button></small></div>
+    <div class="tile"><span>School code</span><b class="codebox" id="code">...</b><small>Students type this when they sign in.</small></div>
+    <div class="tile"><span>Students</span><b id="count">...</b><small id="limit"></small></div>
+    <div class="tile"><span>Student sign-in link</span><b style="font-size:.95rem;word-break:break-all" class="mono" id="link">...</b><small><button class="link-btn" id="copyLink">Copy link</button></small></div>
   </div>
 
   <section class="section new-logins" id="newBox" hidden>
@@ -157,7 +157,7 @@ details summary { cursor: pointer; font-weight: 700; }
   var $ = function (id) { return document.getElementById(id); };
   var students = [], selected = new Set(), overview = null, lastCreds = [], fresh = {};
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function date(ms) { return ms ? new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'; }
+  function date(ms) { return ms ? new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Not yet'; }
   function money(p, cur) { return (cur === 'GHS' ? 'GH₵' : cur + ' ') + (p / 100).toLocaleString('en-GH', { maximumFractionDigits: 2 }); }
   function api(path, body) {
     return fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {})
@@ -212,7 +212,7 @@ details summary { cursor: pointer; font-weight: 700; }
     var list = visible();
     $('rows').innerHTML = list.length ? list.map(function (s) {
       return '<tr><td><input type="checkbox" data-sel="' + s.id + '"' + (selected.has(s.id) ? ' checked' : '') + ' aria-label="Select ' + esc(s.name) + '"></td>' +
-        '<td>' + esc(s.name) + '</td><td>' + esc(s.group || '—') + '</td><td class="mono">' + esc(s.username) + '</td>' +
+        '<td>' + esc(s.name) + '</td><td>' + esc(s.group || '') + '</td><td class="mono">' + esc(s.username) + '</td>' +
         '<td>' + (s.lastLogin ? date(s.lastLogin) : 'Never') + '</td>' +
         '<td>' + (s.disabled ? '<span class="tag off">Turned off</span>' : '<span class="tag">Active</span>') + '</td>' +
         '<td class="actions-cell"><button class="btn btn-ghost small" data-reset="' + s.id + '">New password</button>' +
@@ -297,7 +297,7 @@ details summary { cursor: pointer; font-weight: 700; }
     lastCreds = list;
     $('newTitle').textContent = title;
     $('newRows').innerHTML = list.map(function (c) {
-      return '<tr><td>' + esc(c.name) + '</td><td>' + esc(c.group || '—') + '</td><td class="mono">' + esc(c.username) + '</td><td class="mono"><b>' + esc(c.password) + '</b></td></tr>';
+      return '<tr><td>' + esc(c.name) + '</td><td>' + esc(c.group || '') + '</td><td class="mono">' + esc(c.username) + '</td><td class="mono"><b>' + esc(c.password) + '</b></td></tr>';
     }).join('');
     $('newBox').hidden = false;
     $('newBox').scrollIntoView({ behavior: 'smooth', block: 'start' });

@@ -167,7 +167,7 @@ async function confirm(reference) {
     store.save();
     logOrder({ event: 'paid', reference, plan: co.plan, period: co.period, method: co.method, amount: t.amount, currency: t.currency,
       school: org.name, schoolCode: org.code, email: t.customer && t.customer.email, phone: co.phone, channel: t.channel });
-    console.log(`PAID ${reference}: ${org.name} (${org.code}) — ${co.plan}/${co.period} ${t.currency} ${(t.amount / 100).toFixed(2)}`);
+    console.log(`PAID ${reference}: ${org.name} (${org.code}): ${co.plan}/${co.period} ${t.currency} ${(t.amount / 100).toFixed(2)}`);
   }
   return { paid: co.paid, status: t.status, mismatch: t.status === 'success' && !matches, plan: co.plan, period: co.period,
     amount: t.amount, currency: t.currency, school: co.school, org: org || null };
@@ -321,7 +321,7 @@ function htmlEsc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;
 function fillTemplate(html, extra) {
   const b = CFG.business;
   const map = Object.assign({
-    BUSINESS_NAME: b.name, SUPPORT_EMAIL: b.email || 'our support email', SUPPORT_PHONE: b.phone || b.whatsapp || '—',
+    BUSINESS_NAME: b.name, SUPPORT_EMAIL: b.email || 'our support email', SUPPORT_PHONE: b.phone || b.whatsapp || 'our support line',
     BUSINESS_ADDRESS: b.address || b.country, BUSINESS_COUNTRY: b.country, YEAR: String(new Date().getFullYear()),
     TERM_MONTHS: String(CFG.termMonths), USER_KEY: '', USER_NAME: '', SCHOOL_NAME: '', USER_KIND: ''
   }, extra || {});
@@ -377,8 +377,8 @@ async function api(req, res, url) {
       plan: b.plan, period: b.period, method: b.method, school, contact_name: contactName, phone, renewal: renew,
       custom_fields: [
         { display_name: 'School', variable_name: 'school', value: school },
-        { display_name: 'Plan', variable_name: 'plan', value: `${PLANS[b.plan].name} (${b.period === 'term' ? 'per term' : 'monthly'})${renew ? ' — renewal' : ''}` },
-        { display_name: 'Contact', variable_name: 'contact', value: [contactName, phone].filter(Boolean).join(' · ') || '—' }
+        { display_name: 'Plan', variable_name: 'plan', value: `${PLANS[b.plan].name} (${b.period === 'term' ? 'per term' : 'monthly'})${renew ? ', renewal' : ''}` },
+        { display_name: 'Contact', variable_name: 'contact', value: [contactName, phone].filter(Boolean).join(', ') || 'Not given' }
       ]
     };
     try {

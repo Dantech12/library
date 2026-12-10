@@ -871,7 +871,7 @@ window.LIBRARY = [
   "id": 2148,
   "cat": "stories",
   "subject": null,
-  "title": "The Works of Edgar Allan Poe — Volume 2",
+  "title": "The Works of Edgar Allan Poe, Volume 2",
   "subtitle": null,
   "author": "Edgar Allan Poe",
   "subjects": [
@@ -1620,7 +1620,7 @@ window.LIBRARY = [
   "id": 4800,
   "cat": "poetry",
   "subject": null,
-  "title": "The Complete Poetical Works of Percy Bysshe Shelley — Complete",
+  "title": "The Complete Poetical Works of Percy Bysshe Shelley",
   "subtitle": null,
   "author": "Percy Bysshe Shelley",
   "subjects": [
